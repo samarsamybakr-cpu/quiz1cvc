@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wonder Word Park - Secure Teacher Version</title>
+  <style>
+    :root{
+      --bg1:#8ee7ff; --bg2:#ffe2f2; --card:rgba(255,255,255,.94); --text:#24323d;
+      --accent:#5a55e6; --good:#20a56f; --bad:#e85a7b; --gold:#ffbf3c;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:"Comic Sans MS","Trebuchet MS",Arial,sans-serif;
+      min-height:100vh;
+      background:radial-gradient(circle at top left,#fff9b7 0 7%,transparent 8%),linear-gradient(135deg,var(--bg1),var(--bg2));
+      color:var(--text);
+      overflow-x:hidden;
+    }
+    .wrap{max-width:1100px;margin:0 auto;padding:22px 16px 72px;position:relative;z-index:2}
+    header{text-align:center;margin-bottom:18px}
+    h1{margin:0;font-size:clamp(2rem,5vw,4rem);color:#35299b;text-shadow:3px 3px 0 #fff,6px 6px 0 rgba(0,0,0,.08)}
+    .subtitle{max-width:780px;margin:10px auto 0;line-height:1.5;font-size:1.12rem}
+    .game-card{background:var(--card);border:5px solid #fff;border-radius:28px;box-shadow:0 18px 50px rgba(41,35,101,.22);padding:clamp(16px,3vw,28px);min-height:650px}
+    .hidden{display:none!important}
+    .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+    @media(max-width:840px){.grid-2{grid-template-columns:1fr}}
+    .panel{background:linear-gradient(180deg,#fff,#f7fbff);border:3px solid #edf0ff;border-radius:24px;padding:20px}
+    .start-screen{text-align:center}
+    .big-emoji{font-size:clamp(4rem,16vw,8rem);line-height:1;margin:10px 0}
+    .small-note{font-size:.98rem;line-height:1.45;color:#42515e}
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0 12px;text-align:left}
+    @media(max-width:600px){.form-grid{grid-template-columns:1fr}}
+    label{font-weight:900;color:#40348f;display:block;margin-bottom:8px}
+    input{width:100%;padding:14px;border-radius:16px;border:3px solid #dfe5ff;font-size:1rem;font-family:inherit;outline:none;background:#fff}
+    input:focus{border-color:#8d86ff}
+    .word-bank-title{color:#5a55e6;font-weight:900;letter-spacing:.04em;text-transform:uppercase;margin-bottom:10px;text-align:center}
+    .word-bank{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+    @media(max-width:900px){.word-bank{grid-template-columns:repeat(3,minmax(0,1fr))}}
+    @media(max-width:580px){.word-bank{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    .word-card{background:#fff;border:3px solid #edf0ff;border-radius:18px;padding:14px 8px;text-align:center;box-shadow:0 5px 12px rgba(0,0,0,.04)}
+    .word-emoji{font-size:2.3rem;line-height:1}
+    .word-text{font-size:1.1rem;font-weight:900;margin-top:8px;color:#2c3265}
+    button{font-family:inherit;border:0;cursor:pointer}
+    .primary{background:linear-gradient(180deg,#7d74ff,#5349dd);color:#fff;padding:16px 28px;border-radius:999px;font-size:1.18rem;font-weight:900;box-shadow:0 8px 0 #332bb3;margin-top:8px}
+    .secondary{background:#fff;color:#5349dd;padding:12px 18px;border-radius:999px;font-size:1rem;font-weight:900;border:3px solid #dfe5ff;margin:8px 4px 0}
+    .primary:active,.secondary:active,.option:active{transform:translateY(3px);box-shadow:none}
+    .topbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+    .pill{background:#fff;border:3px solid rgba(90,85,230,.16);padding:10px 14px;border-radius:999px;font-weight:900;box-shadow:0 5px 14px rgba(0,0,0,.05)}
+    .progress{height:16px;background:#e7ebfb;border-radius:999px;overflow:hidden;border:2px solid #fff;margin:8px 0 18px}
+    .bar{height:100%;width:0%;background:linear-gradient(90deg,#ffbf3c,#20a56f);transition:width .25s ease}
+    .scene{display:grid;grid-template-columns:.95fr 1.15fr;gap:20px;align-items:start}
+    @media(max-width:760px){.scene{grid-template-columns:1fr}}
+    .character-box{background:linear-gradient(180deg,#fff8cc,#fff);border-radius:25px;padding:18px;text-align:center;border:3px dashed rgba(255,191,60,.7);min-height:340px;display:flex;flex-direction:column;justify-content:center}
+    .character{font-size:clamp(5rem,18vw,9rem);line-height:1;animation:bounce 2.6s infinite}
+    @keyframes bounce{0%,100%{transform:scale(1) translateY(0)}50%{transform:scale(1.03) translateY(-8px)}}
+    .speech{background:#fff;border-radius:18px;padding:14px;margin-top:16px;font-size:1.08rem;line-height:1.4;border:2px solid #f2e9ff}
+    .question-box{background:linear-gradient(180deg,#fff,#f7fbff);border-radius:25px;padding:22px;border:3px solid #eef2ff}
+    .level-label{color:#5a55e6;font-weight:900;letter-spacing:.04em;text-transform:uppercase;margin-bottom:8px}
+    .question{font-size:clamp(1.45rem,4vw,2.2rem);margin:8px 0 14px;font-weight:900}
+    .target{font-size:clamp(4.5rem,12vw,8rem);text-align:center;background:#f4f7ff;border-radius:24px;padding:14px;margin:10px 0 18px;border:3px solid rgba(108,99,255,.15)}
+    .options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    @media(max-width:470px){.options{grid-template-columns:1fr}}
+    .option{background:#fff;color:#302a65;border:4px solid #dfe5ff;border-radius:20px;padding:16px 10px;font-size:clamp(1.2rem,4vw,1.65rem);font-weight:900;box-shadow:0 7px 0 #cfd7ff;transition:.12s}
+    .option:hover{transform:translateY(-3px);box-shadow:0 10px 0 #cfd7ff;border-color:#9b94ff}
+    .option.correct{background:#e8fff6;border-color:var(--good);box-shadow:0 7px 0 #a8e8cf}
+    .option.wrong{background:#fff0f3;border-color:var(--bad);box-shadow:0 7px 0 #ffc1ce}
+    .feedback{min-height:44px;margin-top:16px;font-size:1.28rem;font-weight:900;text-align:center}
+    .certificate{background:linear-gradient(180deg,#fffef8,#fff);border:6px double #e8c56f;border-radius:30px;padding:26px 20px;text-align:center;box-shadow:0 12px 35px rgba(0,0,0,.08)}
+    .certificate h2{margin:0 0 8px;color:#3f328f;font-size:clamp(2rem,5vw,3rem)}
+    .award{font-size:1.2rem;color:#6f5b13;font-weight:900;margin-bottom:10px}
+    .student-name{font-size:clamp(1.8rem,4.5vw,2.6rem);font-weight:900;color:#1f3d5b;margin:14px 0;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
+    .score-box{display:inline-block;background:#fff9dc;border:3px solid #f3d67b;border-radius:18px;padding:12px 18px;font-size:1.25rem;font-weight:900;margin:12px 0}
+    .stars{font-size:2.2rem;letter-spacing:4px;min-height:52px}
+    .report-modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+    .report-box{width:min(950px,100%);max-height:88vh;overflow:auto;background:#fff;border-radius:24px;padding:20px;border:5px solid #fff;box-shadow:0 18px 50px rgba(0,0,0,.24)}
+    table{width:100%;border-collapse:collapse;margin-top:10px;font-size:.96rem}
+    th,td{border:1px solid #e7ebfb;padding:10px;text-align:left}
+    th{background:#f4f7ff;color:#40348f}
+    .report-empty{padding:14px;background:#fff8cc;border:2px solid #ffe28a;border-radius:16px;margin-top:10px}
+    .footer-sign{position:fixed;left:0;right:0;bottom:0;z-index:25;background:rgba(255,255,255,.93);border-top:2px solid rgba(90,85,230,.1);text-align:center;padding:8px 10px;font-size:.95rem;font-weight:900;color:#40348f;backdrop-filter:blur(5px)}
+    .confetti{position:fixed;width:10px;height:10px;background:#ffbf3c;top:-20px;animation:fall 2.4s linear forwards;z-index:60;pointer-events:none}
+    @keyframes fall{to{transform:translateY(105vh) rotate(720deg);opacity:0}}
+    @media print{
+      body{background:#fff}
+      header,.footer-sign,.no-print{display:none!important}
+      .game-card{box-shadow:none;border:0}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Wonder Word Park</h1>
+      <p class="subtitle">Secure teacher version: students play normally, and reports are hidden from students.</p>
+    </header>
+
+    <main class="game-card">
+      <section id="startScreen" class="start-screen">
+        <div class="big-emoji">🎡📚✨</div>
+        <h2>Welcome to the game!</h2>
+        <p class="small-note">Please enter the student’s name and date, then review the words and start the quiz.</p>
+
+        <div class="grid-2" style="margin-top:18px;text-align:left">
+          <div class="panel">
+            <h3 style="margin-top:0;color:#40348f">Student Information</h3>
+            <div class="form-grid">
+              <div>
+                <label for="studentName">Student Name</label>
+                <input type="text" id="studentName" placeholder="Enter student name" />
+              </div>
+              <div>
+                <label for="quizDate">Date</label>
+                <input type="date" id="quizDate" />
+              </div>
+            </div>
+            <div style="text-align:center">
+              <button class="primary" onclick="startGame()">Start Quiz</button>
+            </div>
+            <div class="panel" style="margin-top:16px;background:#fff8cc;border-color:#ffe28a">
+              <strong>Student instruction:</strong><br>
+              Read carefully, choose the correct word, and show your certificate to your teacher.
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="word-bank-title">Word Bank - All Words with Their Pictures</div>
+            <div class="word-bank" id="wordBank"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="gameScreen" class="hidden">
+        <div class="topbar">
+          <div class="pill">👤 Student: <span id="showStudent">-</span></div>
+          <div class="pill">⭐ Score: <span id="score">0</span></div>
+          <div class="pill">🎯 Question: <span id="qNum">1</span>/<span id="totalQ">12</span></div>
+          <div class="pill">🏆 Stars: <span id="starsCount">0</span></div>
+        </div>
+        <div class="progress"><div id="bar" class="bar"></div></div>
+        <div class="scene">
+          <div class="character-box">
+            <div id="character" class="character">🤖</div>
+            <div id="speech" class="speech">Hello! I am Echo. Let us read slowly.</div>
+            <button class="secondary" onclick="speakCurrent()">🔊 Read Question</button>
+          </div>
+          <div class="question-box">
+            <div id="levelLabel" class="level-label"></div>
+            <div id="question" class="question">Which word matches the picture?</div>
+            <div id="target" class="target"></div>
+            <div id="options" class="options"></div>
+            <div id="feedback" class="feedback"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="endScreen" class="hidden">
+        <div class="certificate">
+          <div class="big-emoji" style="font-size:4rem">🏆🌟</div>
+          <h2>Certificate of Achievement</h2>
+          <div class="award">This certificate is proudly awarded to</div>
+          <div id="certName" class="student-name">Student Name</div>
+          <p style="font-size:1.12rem;line-height:1.6;max-width:760px;margin:0 auto">
+            for completing the <strong>Wonder Word Park</strong> interactive reading quiz and showing excellent effort in reading CVC words, CVE words, and sight words.
+          </p>
+          <div class="score-box">Score: <span id="certScore">0</span> / <span id="certTotal">120</span></div>
+          <div id="finalStars" class="stars"></div>
+          <p id="certDateLine" style="font-weight:900;margin:10px 0 0;color:#4d5d6b">Date: -</p>
+          <p id="finalText" style="font-size:1.05rem;line-height:1.55;max-width:760px;margin:12px auto 0"></p>
+          <p id="onlineStatus" class="no-print" style="font-size:.95rem;font-weight:900;color:#20a56f;margin:10px auto 0"></p>
+          <div style="margin-top:20px;font-weight:900;color:#40348f">Prepared by Ms. Samar Samy</div>
+        </div>
+        <div class="no-print" style="text-align:center;margin-top:18px">
+          <button class="primary" onclick="restartGame()">Play Again</button>
+          <button class="secondary" onclick="window.print()">Print Certificate</button>
+          <button class="secondary" onclick="copyTeacherResultLink()">Copy Teacher Result Link</button>
+        </div>
+        <p class="small-note no-print" style="text-align:center;margin-top:10px">
+          The teacher result link opens only after entering the teacher PIN.
+        </p>
+      </section>
+
+      <section id="singleResultScreen" class="hidden">
+        <div class="certificate">
+          <div class="big-emoji" style="font-size:4rem">📋🔐</div>
+          <h2>Teacher Result</h2>
+          <div class="award">Private quiz result</div>
+          <div id="resultName" class="student-name">Student Name</div>
+          <div class="score-box">Score: <span id="resultScore">0</span> / <span id="resultTotal">120</span></div>
+          <p id="resultDate" style="font-weight:900;color:#4d5d6b"></p>
+          <p id="resultTime" style="font-weight:900;color:#4d5d6b"></p>
+          <div style="margin-top:20px;font-weight:900;color:#40348f">Prepared by Ms. Samar Samy</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="footer-sign">Prepared by Ms. Samar Samy</div>
+
+  <div id="reportModal" class="report-modal">
+    <div class="report-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+        <h2 style="margin:0;color:#40348f">Teacher Report</h2>
+        <div>
+          <button class="secondary" onclick="downloadReport()">Download CSV</button>
+          <button class="secondary" onclick="clearReport()">Clear Report</button>
+          <button class="secondary" onclick="closeReport()">Close</button>
+        </div>
+      </div>
+      <p class="small-note" style="margin-top:8px">
+        Hidden teacher mode. This report is saved in the browser on this device only.
+      </p>
+      <div id="reportContent"></div>
+    </div>
+  </div>
+
+<script>
+  /*
+    TEACHER SETTINGS
+    Change this PIN before sending the game to students.
+    Teacher report link: open this file URL and add #teacher at the end.
+    Example: wonder_word_park_secure_teacher_version.html#teacher
+  */
+  const TEACHER_PIN = "2026";
+
+  const questions = [
+    { level:"Level 1: CVC Words", emoji:"🐱", answer:"cat", options:["cat","cake","cut","cot"], voice:"Which word matches the cat?" },
+    { level:"Level 1: CVC Words", emoji:"🐶", answer:"dog", options:["dig","dog","dug","doll"], voice:"Which word matches the dog?" },
+    { level:"Level 1: CVC Words", emoji:"🚌", answer:"bus", options:["bus","boss","base","bug"], voice:"Which word matches the bus?" },
+    { level:"Level 1: CVC Words", emoji:"☀️", answer:"sun", options:["son","sun","soon","sand"], voice:"Which word matches the sun?" },
+    { level:"Level 2: CVE Words", emoji:"🍰", answer:"cake", options:["cat","cake","cap","cook"], voice:"Which word matches the cake?" },
+    { level:"Level 2: CVE Words", emoji:"🪁", answer:"kite", options:["kit","kite","kick","kid"], voice:"Which word matches the kite?" },
+    { level:"Level 2: CVE Words", emoji:"🌹", answer:"rose", options:["rose","run","rope","red"], voice:"Which word matches the rose?" },
+    { level:"Level 2: CVE Words", emoji:"🚲", answer:"bike", options:["big","back","bike","book"], voice:"Which word matches the bike?" },
+    { level:"Level 3: Sight Words", emoji:"👧➡️🏫", answer:"she", options:["he","she","we","me"], voice:"Choose the sight word. She goes to school." },
+    { level:"Level 3: Sight Words", emoji:"👦📖", answer:"he", options:["he","her","has","his"], voice:"Choose the sight word. He can read." },
+    { level:"Level 3: Sight Words", emoji:"👧👦🤝", answer:"we", options:["was","we","where","with"], voice:"Choose the sight word. We are friends." },
+    { level:"Level 3: Sight Words", emoji:"❤️", answer:"like", options:["look","like","little","live"], voice:"Choose the sight word. I like it." }
+  ];
+
+  let current=0, score=0, locked=false, studentName="", quizDate="", attemptId="";
+  const characters=["🤖","👩‍🏫","👧","👦","🦊","🐻"];
+  const speeches=["Echo says: Read slowly!","Ms. Samar says: Think before you choose.","Kinda says: I can read this!","Yassein says: Let us try together.","The fox says: Look carefully!","The bear says: You are doing great!"];
+
+  document.getElementById("totalQ").textContent = questions.length;
+  document.getElementById("certTotal").textContent = questions.length * 10;
+  const today = new Date().toISOString().split("T")[0];
+  document.getElementById("quizDate").value = today;
+
+  const wordBank = document.getElementById("wordBank");
+  questions.forEach(q=>{
+    const card=document.createElement("div");
+    card.className="word-card";
+    card.innerHTML='<div class="word-emoji">'+q.emoji+'</div><div class="word-text">'+q.answer+'</div>';
+    wordBank.appendChild(card);
+  });
+
+  window.addEventListener("load", function(){
+    if (window.location.hash === "#teacher") {
+      teacherLoginThenReport();
+    } else if (window.location.hash.startsWith("#result=")) {
+      showPrivateResultFromHash();
+    }
+  });
+
+  function teacherLogin(){
+    const pin = prompt("Teacher PIN:");
+    return pin === TEACHER_PIN;
+  }
+
+  function teacherLoginThenReport(){
+    if (!teacherLogin()) {
+      alert("Incorrect PIN.");
+      window.location.hash = "";
+      return;
+    }
+    openReport();
+  }
+
+  function startGame(){
+    studentName=document.getElementById("studentName").value.trim();
+    quizDate=document.getElementById("quizDate").value || today;
+    if(!studentName){
+      alert("Please enter the student name first.");
+      document.getElementById("studentName").focus();
+      return;
+    }
+    current=0; score=0; locked=false; attemptId=String(Date.now());
+    logEntry({id:attemptId, studentName, quizDate, startedAt:new Date().toLocaleString(), completed:false, score:"", total:questions.length*10, completedAt:""});
+    document.getElementById("showStudent").textContent=studentName;
+    document.getElementById("startScreen").classList.add("hidden");
+    document.getElementById("endScreen").classList.add("hidden");
+    document.getElementById("singleResultScreen").classList.add("hidden");
+    document.getElementById("gameScreen").classList.remove("hidden");
+    showQuestion();
+  }
+
+  function showQuestion(){
+    locked=false;
+    const q=questions[current];
+    document.getElementById("qNum").textContent=current+1;
+    document.getElementById("score").textContent=score;
+    document.getElementById("starsCount").textContent=Math.floor(score/10);
+    document.getElementById("bar").style.width=((current/questions.length)*100)+"%";
+    document.getElementById("levelLabel").textContent=q.level;
+    document.getElementById("target").textContent=q.emoji;
+    document.getElementById("feedback").textContent="";
+    const idx=current%characters.length;
+    document.getElementById("character").textContent=characters[idx];
+    document.getElementById("speech").textContent=speeches[idx];
+    const box=document.getElementById("options");
+    box.innerHTML="";
+    q.options.forEach(opt=>{
+      const btn=document.createElement("button");
+      btn.className="option";
+      btn.textContent=opt;
+      btn.onclick=()=>checkAnswer(btn,opt);
+      box.appendChild(btn);
+    });
+  }
+
+  function checkAnswer(button, selected){
+    if(locked) return;
+    locked=true;
+    const q=questions[current];
+    Array.from(document.querySelectorAll(".option")).forEach(btn=>{
+      if(btn.textContent===q.answer) btn.classList.add("correct");
+    });
+    if(selected===q.answer){
+      score+=10;
+      button.classList.add("correct");
+      document.getElementById("feedback").textContent="Great job! ✅";
+      document.getElementById("feedback").style.color="var(--good)";
+      speak("Great job!");
+      smallConfetti();
+    }else{
+      button.classList.add("wrong");
+      document.getElementById("feedback").textContent='Good try! The answer is "'+q.answer+'".';
+      document.getElementById("feedback").style.color="var(--bad)";
+      speak("Good try. The answer is "+q.answer+".");
+    }
+    setTimeout(()=>{
+      current++;
+      if(current<questions.length) showQuestion();
+      else finishGame();
+    },1350);
+  }
+
+  function finishGame(){
+    document.getElementById("gameScreen").classList.add("hidden");
+    document.getElementById("endScreen").classList.remove("hidden");
+    document.getElementById("certName").textContent=studentName;
+    document.getElementById("certScore").textContent=score;
+    document.getElementById("certDateLine").textContent="Date: "+formatDate(quizDate);
+    const stars=Math.max(1,Math.floor(score/30));
+    document.getElementById("finalStars").textContent="⭐".repeat(stars);
+    let msg="";
+    if(score>=100){msg="Excellent work! You are a Word Park Champion!"; bigConfetti();}
+    else if(score>=70){msg="Wonderful job! Keep reading and practicing every day."; bigConfetti();}
+    else{msg="Good effort! Keep practicing and you will get even better.";}
+    document.getElementById("finalText").textContent=msg;
+    speak("Amazing work. You finished the quiz!");
+    updateEntry(attemptId,{completed:true, score:score, completedAt:new Date().toLocaleString()});
+    sendResultOnline();
+  }
+
+  function restartGame(){
+    document.getElementById("studentName").value="";
+    document.getElementById("quizDate").value=today;
+    document.getElementById("endScreen").classList.add("hidden");
+    document.getElementById("gameScreen").classList.add("hidden");
+    document.getElementById("singleResultScreen").classList.add("hidden");
+    document.getElementById("startScreen").classList.remove("hidden");
+    current=0; score=0; locked=false;
+  }
+
+  function speakCurrent(){
+    const q=questions[current];
+    speak(q.voice+" Options are: "+q.options.join(", "));
+  }
+
+  function speak(text){
+    try{
+      window.speechSynthesis.cancel();
+      const utter=new SpeechSynthesisUtterance(text);
+      utter.rate=.78; utter.pitch=1.04; utter.lang="en-US";
+      window.speechSynthesis.speak(utter);
+    }catch(e){}
+  }
+
+  function sendResultOnline(){
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbynI2JFvhh-q9INoaSMSuBeagkQ_y2x-TKKG6PATcRiHSzFBJYgvPE9UAR_SUIygXmT/exec";
+
+    const resultData = {
+      secret: "SAMAR2026_PRIVATE_KEY",
+      studentName: studentName,
+      quizDate: quizDate,
+      score: score,
+      total: questions.length * 10,
+      status: "Completed",
+      completedAt: new Date().toLocaleString()
+    };
+
+    const onlineStatus = document.getElementById("onlineStatus");
+    if (onlineStatus) {
+      onlineStatus.textContent = "Sending result to teacher online...";
+      onlineStatus.style.color = "#5a55e6";
+    }
+
+    fetch(WEB_APP_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: {
+        "Content-Type": "text/plain;charset=utf-8"
+      },
+      body: JSON.stringify(resultData)
+    })
+    .then(() => {
+      if (onlineStatus) {
+        onlineStatus.textContent = "Result submitted to teacher online ✅";
+        onlineStatus.style.color = "#20a56f";
+      }
+    })
+    .catch(() => {
+      if (onlineStatus) {
+        onlineStatus.textContent = "Online sending failed. Please use Copy Teacher Result Link as backup.";
+        onlineStatus.style.color = "#e85a7b";
+      }
+    });
+  }
+
+  function copyTeacherResultLink(){
+    const payload = {
+      name: studentName,
+      date: quizDate,
+      score: score,
+      total: questions.length * 10,
+      completedAt: new Date().toLocaleString()
+    };
+    const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+    const base = window.location.href.split("#")[0];
+    const resultLink = base + "#result=" + encoded;
+    navigator.clipboard.writeText(resultLink).then(()=>{
+      alert("Teacher result link copied. Send this link only to the teacher. The teacher will need the PIN.");
+    }).catch(()=>{
+      prompt("Copy this teacher result link:", resultLink);
+    });
+  }
+
+  function showPrivateResultFromHash(){
+    if (!teacherLogin()) {
+      alert("Incorrect PIN.");
+      window.location.hash = "";
+      return;
+    }
+    try{
+      const encoded = window.location.hash.replace("#result=","");
+      const data = JSON.parse(decodeURIComponent(escape(atob(encoded))));
+      document.getElementById("startScreen").classList.add("hidden");
+      document.getElementById("gameScreen").classList.add("hidden");
+      document.getElementById("endScreen").classList.add("hidden");
+      document.getElementById("singleResultScreen").classList.remove("hidden");
+      document.getElementById("resultName").textContent = data.name || "-";
+      document.getElementById("resultScore").textContent = data.score || "0";
+      document.getElementById("resultTotal").textContent = data.total || questions.length * 10;
+      document.getElementById("resultDate").textContent = "Date: " + formatDate(data.date || "");
+      document.getElementById("resultTime").textContent = "Completed at: " + (data.completedAt || "-");
+    }catch(e){
+      alert("This result link is not valid.");
+      window.location.hash = "";
+    }
+  }
+
+  function smallConfetti(){for(let i=0;i<18;i++)createConfetti()}
+  function bigConfetti(){for(let i=0;i<85;i++)setTimeout(createConfetti,i*20)}
+  function createConfetti(){
+    const c=document.createElement("div");
+    c.className="confetti";
+    c.style.left=(Math.random()*100)+"vw";
+    c.style.background=["#ffbf3c","#6c63ff","#20a56f","#e85a7b","#00bcd4"][Math.floor(Math.random()*5)];
+    c.style.width=(7+Math.random()*9)+"px";
+    c.style.height=(7+Math.random()*9)+"px";
+    c.style.animationDuration=(1.6+Math.random()*1.5)+"s";
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),3300);
+  }
+
+  function getReportData(){try{return JSON.parse(localStorage.getItem("wonderWordParkReport")||"[]")}catch(e){return[]}}
+  function saveReportData(data){localStorage.setItem("wonderWordParkReport",JSON.stringify(data))}
+  function logEntry(entry){const data=getReportData();data.push(entry);saveReportData(data)}
+  function updateEntry(id,updates){
+    const data=getReportData();
+    const idx=data.findIndex(x=>x.id===id);
+    if(idx>=0){data[idx]=Object.assign({},data[idx],updates);saveReportData(data)}
+  }
+
+  function openReport(){
+    const modal=document.getElementById("reportModal");
+    const content=document.getElementById("reportContent");
+    const data=getReportData().slice().reverse();
+    if(!data.length){
+      content.innerHTML='<div class="report-empty">No students have entered the quiz yet on this device.</div>';
+    }else{
+      const rows=data.map((row,i)=>
+        '<tr><td>'+(i+1)+'</td><td>'+escapeHtml(row.studentName||"")+'</td><td>'+escapeHtml(formatDate(row.quizDate||""))+'</td><td>'+escapeHtml(row.startedAt||"")+'</td><td>'+(row.completed?"Completed":"Entered only")+'</td><td>'+(row.score===""?"-":row.score+" / "+row.total)+'</td><td>'+escapeHtml(row.completedAt||"-")+'</td></tr>'
+      ).join("");
+      content.innerHTML='<table><thead><tr><th>#</th><th>Student Name</th><th>Date</th><th>Started At</th><th>Status</th><th>Score</th><th>Completed At</th></tr></thead><tbody>'+rows+'</tbody></table>';
+    }
+    modal.style.display="flex";
+  }
+
+  function closeReport(){document.getElementById("reportModal").style.display="none"}
+  function clearReport(){
+    if(confirm("Are you sure you want to clear the teacher report?")){
+      localStorage.removeItem("wonderWordParkReport");
+      openReport();
+    }
+  }
+  function downloadReport(){
+    const data=getReportData();
+    if(!data.length){alert("No report data to download yet.");return}
+    const header=["Student Name","Date","Started At","Status","Score","Completed At"];
+    const rows=data.map(r=>[
+      csvSafe(r.studentName||""),csvSafe(formatDate(r.quizDate||"")),csvSafe(r.startedAt||""),
+      csvSafe(r.completed?"Completed":"Entered only"),csvSafe(r.score===""?"-":r.score+" / "+r.total),csvSafe(r.completedAt||"-")
+    ]);
+    const csv=[header.join(","),...rows.map(r=>r.join(","))].join("\n");
+    const blob=new Blob([csv],{type:"text/csv;charset=utf-8;"});
+    const link=document.createElement("a");
+    link.href=URL.createObjectURL(blob);
+    link.download="wonder_word_park_teacher_report.csv";
+    link.click();
+    URL.revokeObjectURL(link.href);
+  }
+
+  function csvSafe(value){return '"'+String(value).replace(/"/g,'""')+'"'}
+  function escapeHtml(s){return String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#039;")}
+  function formatDate(value){
+    if(!value)return"-";
+    if(/^\d{4}-\d{2}-\d{2}$/.test(value)){
+      const p=value.split("-");
+      return p[2]+"/"+p[1]+"/"+p[0];
+    }
+    return value;
+  }
+  window.onclick=function(e){const modal=document.getElementById("reportModal");if(e.target===modal)closeReport()}
+</script>
+</body>
+</html>
